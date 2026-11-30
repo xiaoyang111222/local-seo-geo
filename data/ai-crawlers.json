@@ -1,0 +1,176 @@
+{
+  "crawlers": [
+    {
+      "full_user_agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot)",
+      "name": "GPTBot",
+      "operator": "OpenAI",
+      "purpose": "search-and-training",
+      "summary": "ChatGPT 网页浏览/搜索取用，抓取内容可能用于改进 OpenAI 模型",
+      "tier": 1,
+      "user_agent_tokens": [
+        "GPTBot"
+      ],
+      "verified_at": "2026-11-29"
+    },
+    {
+      "full_user_agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; OAI-SearchBot/1.0; +https://docs.openai.com/bots/overview)",
+      "name": "OAI-SearchBot",
+      "operator": "OpenAI",
+      "purpose": "search",
+      "summary": "专供 ChatGPT 搜索功能，只用于实时搜索结果、不用于模型训练",
+      "tier": 1,
+      "user_agent_tokens": [
+        "OAI-SearchBot"
+      ],
+      "verified_at": "2026-11-29"
+    },
+    {
+      "full_user_agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ChatGPT-User/1.0; +https://openai.com/bot)",
+      "name": "ChatGPT-User",
+      "operator": "OpenAI",
+      "purpose": "user-triggered",
+      "summary": "用户在 ChatGPT 中主动触发的网页访问",
+      "tier": 1,
+      "user_agent_tokens": [
+        "ChatGPT-User"
+      ],
+      "verified_at": "2026-11-29"
+    },
+    {
+      "full_user_agent": "ClaudeBot/1.0; +https://www.anthropic.com/claude-bot",
+      "name": "ClaudeBot",
+      "operator": "Anthropic",
+      "purpose": "search",
+      "summary": "Claude 的网页搜索与实时取用",
+      "tier": 1,
+      "user_agent_tokens": [
+        "ClaudeBot"
+      ],
+      "verified_at": "2026-11-29"
+    },
+    {
+      "full_user_agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)",
+      "name": "PerplexityBot",
+      "operator": "Perplexity",
+      "purpose": "search",
+      "summary": "Perplexity 搜索索引抓取",
+      "tier": 1,
+      "user_agent_tokens": [
+        "PerplexityBot"
+      ],
+      "verified_at": "2026-11-29"
+    },
+    {
+      "full_user_agent": null,
+      "name": "Google-Extended",
+      "operator": "Google",
+      "purpose": "training",
+      "summary": "控制 Google 是否可将内容用于 Gemini 训练与 AI Overviews 改进；封锁它不影响 Google 搜索排名（那由 Googlebot 决定）",
+      "tier": 2,
+      "user_agent_tokens": [
+        "Google-Extended"
+      ],
+      "verified_at": "2026-11-29"
+    },
+    {
+      "name": "GoogleOther",
+      "operator": "Google",
+      "purpose": "search-and-training",
+      "summary": "Google 用于研究、一次性抓取与 AI 相关数据收集等非搜索排名用途；封锁对搜索排名影响极小",
+      "tier": 2,
+      "user_agent_tokens": [
+        "GoogleOther"
+      ],
+      "full_user_agent": null,
+      "verified_at": "2026-11-29"
+    },
+    {
+      "full_user_agent": null,
+      "name": "FacebookBot",
+      "operator": "Meta",
+      "purpose": "search-and-training",
+      "summary": "Meta AI 功能抓取；Facebook/Instagram 链接预览由另一个爬虫负责、不受它影响",
+      "tier": 2,
+      "user_agent_tokens": [
+        "FacebookBot"
+      ],
+      "verified_at": "2026-11-29"
+    },
+    {
+      "full_user_agent": null,
+      "name": "Applebot-Extended",
+      "operator": "Apple",
+      "purpose": "training",
+      "summary": "Apple Intelligence / Siri 的 AI 训练与改进；与负责 Siri 搜索和 Spotlight 的 Applebot 分开",
+      "tier": 2,
+      "user_agent_tokens": [
+        "Applebot-Extended"
+      ],
+      "verified_at": "2026-11-29"
+    },
+    {
+      "full_user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_10_1) AppleWebKit/600.2.5 (KHTML, like Gecko) Version/8.0.2 Safari/600.2.5 (compatible; Amazonbot/0.1; +https://developer.amazon.com/support/amazonbot)",
+      "name": "Amazonbot",
+      "operator": "Amazon",
+      "purpose": "search",
+      "summary": "Alexa 与 Amazon AI 功能抓取",
+      "tier": 2,
+      "user_agent_tokens": [
+        "Amazonbot"
+      ],
+      "verified_at": "2026-11-29"
+    },
+    {
+      "full_user_agent": "CCBot/2.0 (https://commoncrawl.org/faq/)",
+      "name": "CCBot",
+      "operator": "Common Crawl",
+      "purpose": "training",
+      "summary": "构建 Common Crawl 公开数据集，被多家 AI 公司用作训练数据；不影响任何实时 AI 搜索产品",
+      "tier": 3,
+      "user_agent_tokens": [
+        "CCBot"
+      ],
+      "verified_at": "2026-11-29"
+    },
+    {
+      "full_user_agent": null,
+      "name": "anthropic-ai",
+      "operator": "Anthropic",
+      "purpose": "training",
+      "summary": "Anthropic 的 AI 安全研究与 Claude 模型训练；与负责实时功能的 ClaudeBot 分开",
+      "tier": 3,
+      "user_agent_tokens": [
+        "anthropic-ai"
+      ],
+      "verified_at": "2026-11-29"
+    },
+    {
+      "full_user_agent": null,
+      "name": "Bytespider",
+      "operator": "ByteDance",
+      "purpose": "training",
+      "summary": "字节跳动 AI 产品（含抖音/豆包方向）抓取",
+      "tier": 3,
+      "user_agent_tokens": [
+        "Bytespider"
+      ],
+      "verified_at": "2026-11-29"
+    },
+    {
+      "full_user_agent": null,
+      "name": "cohere-ai",
+      "operator": "Cohere",
+      "purpose": "training",
+      "summary": "Cohere 模型训练抓取",
+      "tier": 3,
+      "user_agent_tokens": [
+        "cohere-ai"
+      ],
+      "verified_at": "2026-11-29"
+    }
+  ],
+  "note": "全技能包唯一的爬虫事实源，所有模块只许引用本文件，不许各写一份。用途描述为功能性描述；上游原文中的用户量等市场数字无出处，未收入。verified_at 之后如厂商改 UA 或用途，须查厂商官方文档后更新本文件并改 verified_at。",
+  "source": "geo-seo-claude (Zubair Trabzada, MIT) skills/geo-crawlers/SKILL.md",
+  "source_commit": "989cae01e8ebbc42a9ec798eb9e7cb423f5ec89c",
+  "verified_at": "2026-11-29"
+}
