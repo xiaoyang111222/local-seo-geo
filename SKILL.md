@@ -12,7 +12,7 @@ Illyism/seo-skills 两个 MIT 仓库的合并改编，冻结于 2026-11-29 的�
 核心立场：先用确定性脚本拿事实，再按收益排序修，最后用快照 delta 验证。
 不做代运营、不做客户报告、不买链、不买追踪服务。
 
-## 五组模块（路由表）
+## 六组模块（路由表）
 
 | 组 | 何时触发 | 子文档 | 主要工具 |
 |---|---|---|---|
@@ -21,6 +21,7 @@ Illyism/seo-skills 两个 MIT 仓库的合并改编，冻结于 2026-11-29 的�
 | ③ 证据内容组 | 要写/改 money 页、报告页、工具页；或 citability 分块分低 | `references/proof-content.md` | `seo/kb/` 证据库、答案段模板 |
 | ④ 站外起草组 | 需要外链 outreach、目录提交、自有渠道交叉分发 | `references/offsite-draft.md` | 只产出草稿文件，不发送 |
 | ⑤ watch 复盘组 | 每月一次；或试点期每 2 周一次 | `references/watch.md` | `scripts/snapshot.py`、AI 提问面板（手工） |
+| ⑥ 找词组 | 要扩新页面/新品类、选题没方向时 | `references/keyword-radar.md` | SERP 观察、sitemap/site: 反查、Google Ads API 精确量、Trends；付费反查工具仅可选增强（`data/tool-links.example.json`） |
 
 ## 标准闭环（一次完整运行的顺序）
 
@@ -87,6 +88,8 @@ Illyism/seo-skills 两个 MIT 仓库的合并改编，冻结于 2026-11-29 的�
 - ② → ③：PR 合并后交「已变更页面清单」，③ 组只对清单内的页面补内容。
 - ③ → ④：交「可外推页面清单」（证据齐、数字已核），④ 组不许推
   kb 里没有证据背书的页面。
+- ⑥ → ③：交候选词表（每词带精确量、SERP 前 5 结论与建议），
+  ③ 组只对表中标「做」的词建页，内容纪律不因词好打而放松。
 - 任何组 → ⑤：当期产物（快照、roadmap、草稿批次）统一归档到站点侧
   `seo/` 目录，⑤ 组只读这些归档做对比，不重新发明口径。
 

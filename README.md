@@ -9,7 +9,8 @@
 - `SKILL.md` — 薄主控（路由与硬规则）
 - `scripts/` — fetch_page、citability_scorer（双字段补丁版）、llmstxt_generator、ai_probe、snapshot
 - `data/ai-crawlers.json` — AI 爬虫单一事实源
-- `references/` — 五组子文档（探针打分 / roast 修复 / 证据内容 / 站外起草 / watch 复盘）
+- `references/` — 六组子文档（探针打分 / roast 修复 / 证据内容 / 站外起草 / watch 复盘 / 找词）
+- `data/tool-links.example.json` — 找词组付费工具入口模板（可选增强，含推广链接声明与自购红线）
 - `tests/smoke_test.py` — 零网络自测
 
 ## 试点
