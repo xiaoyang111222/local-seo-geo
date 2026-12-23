@@ -16,3 +16,6 @@
 ## 试点
 
 rankedaitool.com 10 页 4 周闭环进行中：基线已于 2026-11-30 建立（探针 14/14 全过，citability 均分 49.2–54.2，短板在答案段）。
+
+---
+Maintained by Aifeng, builder of [RankedAITool](https://rankedaitool.com) — independent AI tool pricing verification.
