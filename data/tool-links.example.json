@@ -1,1 +1,29 @@
-{"_comment":"找词组第 2 步「付费增强」的工具入口。复制为 tool-links.json 后改成自己的链接；清空或删文件则只走免费路，流程不依赖本文件。默认示例指向维护者评测站 rankedaitool.com 的工具评测页（评测页内再走站内 /out/ 返佣跳转）；对外分发时必须在 README 声明含推广链接。红线：不许点自己的返佣链接下单（自购违规）。","tools":[{"name":"Semrush","note":"评测页待建、联盟（Impact）待申请；建好前此条仅占位","url":"https://rankedaitool.com/tools/semrush/","use":"反查弱站 Organic Keywords（付费增强）"},{"name":"SE Ranking","note":"评测页待建、联盟待申请；建好前此条仅占位","url":"https://rankedaitool.com/tools/se-ranking/","use":"反查弱站 Organic Keywords（付费增强，价格低于 Semrush）"},{"name":"Google Ads Keyword Planner (via API)","note":"需自备 Google Ads 账号与 API 访问；维护者环境用 ads_volume.py","url":"","use":"精确搜索量核验（免费，本包默认路径）"},{"name":"Google Trends","note":"","url":"https://trends.google.com/","use":"同框对比锚点（免费）"}]}
+{
+  "_comment": "找词组第 2 步「付费增强」的工具入口。复制为 data/tool-links.json（已在 .gitignore 忽略）后改成自己的链接；清空或删文件则只走免费路，流程不依赖本文件。默认示例指向维护者评测站 rankedaitool.com 的工具评测页（评测页内可能含站内 /out/ 推广跳转）；对外分发时已在 README 明确声明。红线：不许点自己的返佣链接下单（自购违规）。",
+  "tools": [
+    {
+      "name": "Semrush",
+      "note": "评测页待建、联盟（Impact）待申请；建好前此条仅占位",
+      "url": "https://rankedaitool.com/tools/semrush/",
+      "use": "反查弱站 Organic Keywords（付费增强，需自有账号）"
+    },
+    {
+      "name": "SE Ranking",
+      "note": "评测页待建、联盟（Impact）待申请；建好前此条仅占位",
+      "url": "https://rankedaitool.com/tools/se-ranking/",
+      "use": "反查弱站 Organic Keywords（付费增强，需自有账号）"
+    },
+    {
+      "name": "Google Ads Keyword Planner (via API)",
+      "note": "需自备 Google Ads 账号与 KeywordPlanIdeaService API 访问脚本；无脚本时降级走 Google Trends",
+      "url": "",
+      "use": "精确搜索量核验（免费，本包默认路径）"
+    },
+    {
+      "name": "Google Trends",
+      "note": "",
+      "url": "https://trends.google.com/",
+      "use": "同框对比锚点（免费）"
+    }
+  ]
+}

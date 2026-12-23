@@ -8,9 +8,9 @@
 
 - 一个方向种子词（品类词即可，如 `ai video generator tools`）
 - 本站已有页面清单（避免重复选题）
-- （可选）Google Ads API 精确量脚本——本站维护者的环境里是
-  `ads_volume.py`（Google Ads API KeywordPlanIdeaService，Basic 额度）；
-  没有这个脚本时，量核验降级走 Google Trends 同框对比，结论标注降级。
+- （可选）Google Ads API 精确量脚本（调用 `KeywordPlanIdeaService`，需使用者自备
+  Google Ads 账号与 API 脚本，本包不内置）；没有该脚本时，量核验降级走 Google Trends
+  同框对比，结论标注降级。
 
 ## 五步流程
 
@@ -31,10 +31,10 @@
 
 - **免费路（默认）**：看 sitemap、热门页、分类页标题；`site:<域名>`
   查询看被索引页面；看首页主推品类。每站取最值得注意的 5–10 个词。
-- **付费增强（可选，有账号才用）**：Ahrefs / Semrush / SE Ranking 的
-  Organic Keywords 列表按流量排序。没有账号就走免费路，不许为此新购
-  订阅（本包默认零付费）。工具入口见 `data/tool-links.json`
-  （从 `data/tool-links.example.json` 复制后改成自己的链接）。
+- **付费增强（可选，仅限已有自有账号）**：Ahrefs / Semrush / SE Ranking 的
+  Organic Keywords 列表按流量排序。没有自有账号就走免费路，不许为此新购
+  订阅（与 `SKILL.md`「默认零付费」停止条件一致）。工具入口见 `data/tool-links.json`
+  （从 `data/tool-links.example.json` 复制后改成自己的链接，`.gitignore` 已忽略该文件）。
 
 ### 3. 精确量核验
 
@@ -79,16 +79,15 @@
 - 找词只决定「做什么页」，页面内容仍走 ③ 组的证据纪律，不许因为
   词好打就放松数字出处要求。
 
-## 实测基线（2026-12-02 首跑，rankedaitool 方向）
+## 实测基线示例（2026-12-02 AI 工具目录方向首跑）
 
 - 5 个弱站样本：lemonsight.com（WordPress 小站把 `best ai headshot
   generator` 打到 SERP 第 1）、toolradar.com、theindependentai.com、
   shapelessai.com、ai.ahmedelbendary.com。
-- 25 个候选词跑 Ads 精确量后的分化（美国口径，2026-12-02）：
+- 25 个候选词跑 Google Ads API 精确量后的分化（美国口径，2026-12-02）：
   `ai voice agents` 40,500/月、`ai image upscaler` 22,200、
   `ai background remover` 14,800、`ai app builder` 12,100、
   `ai coding agents` 8,100 为第一梯队；
   被帖子捧为「真空词」的 `ai computer use agents` 实测 **0 量**——
   印证第 3 步纪律：真空叙事必须过量核验这一关。
-- 完整素材：维护者本地 `seo-pilot/keyword-research-2026-12-02.md` 与
-  `keyword-volumes-2026-12-02.txt`（站点侧归档，不随本包分发）。
+- 完整选词与精确量归档应存放在各站点自身仓库的 `seo/` 目录内，不随本技能包分发。

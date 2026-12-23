@@ -1,176 +1,371 @@
 {
   "crawlers": [
     {
-      "full_user_agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot)",
-      "name": "GPTBot",
-      "operator": "OpenAI",
-      "purpose": "search-and-training",
-      "summary": "ChatGPT 网页浏览/搜索取用，抓取内容可能用于改进 OpenAI 模型",
-      "tier": 1,
-      "user_agent_tokens": [
-        "GPTBot"
-      ],
-      "verified_at": "2026-11-29"
-    },
-    {
-      "full_user_agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; OAI-SearchBot/1.0; +https://docs.openai.com/bots/overview)",
+      "doc_url": "https://developers.openai.com/api/docs/bots",
+      "full_user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36; compatible; OAI-SearchBot/1.4; +https://openai.com/searchbot",
       "name": "OAI-SearchBot",
       "operator": "OpenAI",
       "purpose": "search",
-      "summary": "专供 ChatGPT 搜索功能，只用于实时搜索结果、不用于模型训练",
+      "robots_only": false,
+      "summary": "专供 ChatGPT 搜索功能，用于搜索结果收录与展示；与 GPTBot 独立控制，robots.txt 变更约需 24 小时生效",
       "tier": 1,
       "user_agent_tokens": [
         "OAI-SearchBot"
       ],
-      "verified_at": "2026-11-29"
+      "verification_status": "verified",
+      "verified_at": "2026-12-23"
     },
     {
-      "full_user_agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ChatGPT-User/1.0; +https://openai.com/bot)",
+      "doc_url": "https://developers.openai.com/api/docs/bots",
+      "full_user_agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot",
       "name": "ChatGPT-User",
       "operator": "OpenAI",
       "purpose": "user-triggered",
-      "summary": "用户在 ChatGPT 中主动触发的网页访问",
+      "robots_only": false,
+      "summary": "用户在 ChatGPT 或 Custom GPTs 中主动触发的实时网页访问，不用于自动爬取或搜索收录判断；因属用户发起，robots.txt 规则可能不适用",
       "tier": 1,
       "user_agent_tokens": [
         "ChatGPT-User"
       ],
-      "verified_at": "2026-11-29"
+      "verification_status": "verified",
+      "verified_at": "2026-12-23"
     },
     {
-      "full_user_agent": "ClaudeBot/1.0; +https://www.anthropic.com/claude-bot",
-      "name": "ClaudeBot",
+      "doc_url": "https://developers.openai.com/api/docs/bots",
+      "full_user_agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; GPTBot/1.4; +https://openai.com/gptbot",
+      "name": "GPTBot",
+      "operator": "OpenAI",
+      "purpose": "training",
+      "robots_only": false,
+      "summary": "用于抓取可能用于训练 OpenAI 生成式 AI 基础模型的内容；封锁 GPTBot 不影响 ChatGPT 搜索收录（由 OAI-SearchBot 独立控制）",
+      "tier": 1,
+      "user_agent_tokens": [
+        "GPTBot"
+      ],
+      "verification_status": "verified",
+      "verified_at": "2026-12-23"
+    },
+    {
+      "doc_url": "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler",
+      "full_user_agent": null,
+      "name": "Claude-SearchBot",
       "operator": "Anthropic",
       "purpose": "search",
-      "summary": "Claude 的网页搜索与实时取用",
+      "robots_only": false,
+      "summary": "Anthropic 用于提升 Claude 搜索结果相关性与准确度的网页索引爬虫；封锁它会阻止系统索引站点内容用于搜索优化（官方文档未公开完整 HTTP UA 字符串）",
+      "tier": 1,
+      "user_agent_tokens": [
+        "Claude-SearchBot"
+      ],
+      "verification_status": "verified",
+      "verified_at": "2026-12-23"
+    },
+    {
+      "doc_url": "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler",
+      "full_user_agent": null,
+      "name": "Claude-User",
+      "operator": "Anthropic",
+      "purpose": "user-triggered",
+      "robots_only": false,
+      "summary": "用户向 Claude 提问时触发的实时网页访问代理；封锁它会阻止系统响应用户查询时访问该站（官方文档未公开完整 HTTP UA 字符串）",
+      "tier": 1,
+      "user_agent_tokens": [
+        "Claude-User"
+      ],
+      "verification_status": "verified",
+      "verified_at": "2026-12-23"
+    },
+    {
+      "doc_url": "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler",
+      "full_user_agent": null,
+      "name": "ClaudeBot",
+      "operator": "Anthropic",
+      "purpose": "training",
+      "robots_only": false,
+      "summary": "Anthropic 的模型训练数据采集爬虫；封锁它表示站点未来内容不进入模型训练数据集，不影响搜索索引（Claude-SearchBot）与用户实时访问（Claude-User）",
       "tier": 1,
       "user_agent_tokens": [
         "ClaudeBot"
       ],
-      "verified_at": "2026-11-29"
+      "verification_status": "verified",
+      "verified_at": "2026-12-23"
     },
     {
-      "full_user_agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)",
+      "doc_url": "https://docs.perplexity.ai/docs/resources/perplexity-crawlers",
+      "full_user_agent": "Mozilla/5.0 (compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)",
       "name": "PerplexityBot",
       "operator": "Perplexity",
       "purpose": "search",
-      "summary": "Perplexity 搜索索引抓取",
+      "robots_only": false,
+      "summary": "Perplexity 搜索结果收录与引用索引爬虫；官方声明不用于抓取 AI 基础模型训练内容，遵循 robots.txt（变更最多需 24 小时生效）",
       "tier": 1,
       "user_agent_tokens": [
         "PerplexityBot"
       ],
-      "verified_at": "2026-11-29"
+      "verification_status": "verified",
+      "verified_at": "2026-12-23"
     },
     {
+      "doc_url": "https://docs.perplexity.ai/docs/resources/perplexity-crawlers",
+      "full_user_agent": "Mozilla/5.0 (compatible; Perplexity-User/1.0; +https://perplexity.ai/perplexity-user)",
+      "name": "Perplexity-User",
+      "operator": "Perplexity",
+      "purpose": "user-triggered",
+      "robots_only": false,
+      "summary": "用户向 Perplexity 提问时触发的实时页面访问代理，不用于自动爬取或 AI 模型训练；官方说明因属用户主动请求，通常忽略 robots.txt 规则",
+      "tier": 1,
+      "user_agent_tokens": [
+        "Perplexity-User"
+      ],
+      "verification_status": "verified",
+      "verified_at": "2026-12-23"
+    },
+    {
+      "doc_url": "https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers",
+      "full_user_agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "name": "Googlebot",
+      "operator": "Google",
+      "purpose": "search",
+      "robots_only": false,
+      "summary": "Google 搜索主爬虫，决定 Google Search（含 AI Overviews 与 AI Mode）的抓取、索引与展示资格",
+      "tier": 1,
+      "user_agent_tokens": [
+        "Googlebot"
+      ],
+      "verification_status": "verified",
+      "verified_at": "2026-12-23"
+    },
+    {
+      "doc_url": "https://developers.google.com/crawling/docs/google-extended",
       "full_user_agent": null,
       "name": "Google-Extended",
       "operator": "Google",
       "purpose": "training",
-      "summary": "控制 Google 是否可将内容用于 Gemini 训练与 AI Overviews 改进；封锁它不影响 Google 搜索排名（那由 Googlebot 决定）",
+      "robots_only": true,
+      "summary": "仅限 robots.txt 使用的独立产品控制 token（非独立 HTTP 爬虫），控制内容是否用于生成式 AI 基础模型训练及非搜索产品 grounding；不影响 Google Search（含 AI Overviews）的收录与排名",
       "tier": 2,
       "user_agent_tokens": [
         "Google-Extended"
       ],
-      "verified_at": "2026-11-29"
+      "verification_status": "verified",
+      "verified_at": "2026-12-23"
     },
     {
+      "doc_url": "https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers",
+      "full_user_agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GoogleOther)",
       "name": "GoogleOther",
       "operator": "Google",
-      "purpose": "search-and-training",
-      "summary": "Google 用于研究、一次性抓取与 AI 相关数据收集等非搜索排名用途；封锁对搜索排名影响极小",
+      "purpose": "other",
+      "robots_only": false,
+      "summary": "Google 各产品团队用于非搜索用途（如内部研究、一次性抓取等）的通用爬虫；官方说明封锁它不影响 Google Search 或任何特定产品",
       "tier": 2,
       "user_agent_tokens": [
         "GoogleOther"
       ],
-      "full_user_agent": null,
-      "verified_at": "2026-11-29"
+      "verification_status": "verified",
+      "verified_at": "2026-12-23"
     },
     {
-      "full_user_agent": null,
-      "name": "FacebookBot",
+      "doc_url": "https://developers.facebook.com/documentation/sharing/webmasters/web-crawlers",
+      "full_user_agent": "meta-webindexer/1.1",
+      "name": "Meta-WebIndexer",
       "operator": "Meta",
-      "purpose": "search-and-training",
-      "summary": "Meta AI 功能抓取；Facebook/Instagram 链接预览由另一个爬虫负责、不受它影响",
+      "purpose": "search",
+      "robots_only": false,
+      "summary": "Meta AI 搜索结果索引爬虫；官方说明在 robots.txt 中放行有助于 Meta AI 产品引用并链接站点内容",
       "tier": 2,
       "user_agent_tokens": [
-        "FacebookBot"
+        "meta-webindexer",
+        "Meta-WebIndexer"
       ],
-      "verified_at": "2026-11-29"
+      "verification_status": "verified",
+      "verified_at": "2026-12-23"
     },
     {
+      "doc_url": "https://developers.facebook.com/documentation/sharing/webmasters/web-crawlers",
+      "full_user_agent": "meta-externalagent/1.1",
+      "name": "Meta-ExternalAgent",
+      "operator": "Meta",
+      "purpose": "search-and-training",
+      "robots_only": false,
+      "summary": "Meta 爬虫，用于训练基础 AI 模型或通过直接索引内容改进产品；遵循 robots.txt，不影响社交分享链接预览（由 FacebookExternalHit 负责）",
+      "tier": 2,
+      "user_agent_tokens": [
+        "meta-externalagent",
+        "Meta-ExternalAgent"
+      ],
+      "verification_status": "verified",
+      "verified_at": "2026-12-23"
+    },
+    {
+      "doc_url": "https://developers.facebook.com/documentation/sharing/webmasters/web-crawlers",
+      "full_user_agent": "meta-externalfetcher/1.1",
+      "name": "Meta-ExternalFetcher",
+      "operator": "Meta",
+      "purpose": "user-triggered",
+      "robots_only": false,
+      "summary": "按用户请求抓取单个链接并支持 agentic AI 任务执行；官方说明因属用户触发，可能绕过 robots.txt 规则",
+      "tier": 2,
+      "user_agent_tokens": [
+        "meta-externalfetcher",
+        "Meta-ExternalFetcher"
+      ],
+      "verification_status": "verified",
+      "verified_at": "2026-12-23"
+    },
+    {
+      "doc_url": "https://support.apple.com/en-us/119829",
+      "full_user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15 (Applebot/0.1; +http://www.apple.com/go/applebot)",
+      "name": "Applebot",
+      "operator": "Apple",
+      "purpose": "search",
+      "robots_only": false,
+      "summary": "Apple 搜索爬虫，服务 Spotlight、Siri、Safari 搜索与实时世界知识问答；抓取内容亦可能用于基础模型训练（可另用 Applebot-Extended 在 robots.txt 退出训练）",
+      "tier": 2,
+      "user_agent_tokens": [
+        "Applebot"
+      ],
+      "verification_status": "verified",
+      "verified_at": "2026-12-23"
+    },
+    {
+      "doc_url": "https://support.apple.com/en-us/119829",
       "full_user_agent": null,
       "name": "Applebot-Extended",
       "operator": "Apple",
       "purpose": "training",
-      "summary": "Apple Intelligence / Siri 的 AI 训练与改进；与负责 Siri 搜索和 Spotlight 的 Applebot 分开",
+      "robots_only": true,
+      "summary": "仅限 robots.txt 使用的训练退出 token（非独立 HTTP 爬虫）；封锁它可退出 Apple 生成式基础模型训练，同时不影响 Applebot 在 Spotlight/Siri/Safari 中的搜索展示",
       "tier": 2,
       "user_agent_tokens": [
         "Applebot-Extended"
       ],
-      "verified_at": "2026-11-29"
+      "verification_status": "verified",
+      "verified_at": "2026-12-23"
     },
     {
-      "full_user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_10_1) AppleWebKit/600.2.5 (KHTML, like Gecko) Version/8.0.2 Safari/600.2.5 (compatible; Amazonbot/0.1; +https://developer.amazon.com/support/amazonbot)",
-      "name": "Amazonbot",
+      "doc_url": "https://developer.amazon.com/docs/amazonbot/amazonbot",
+      "full_user_agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Amzn-SearchBot/0.1)",
+      "name": "Amzn-SearchBot",
       "operator": "Amazon",
       "purpose": "search",
-      "summary": "Alexa 与 Amazon AI 功能抓取",
+      "robots_only": false,
+      "summary": "Amazon 搜索体验（如 Alexa）索引爬虫；官方声明不抓取内容用于生成式 AI 模型训练，遵循 RFC 9309 robots.txt",
+      "tier": 2,
+      "user_agent_tokens": [
+        "Amzn-SearchBot"
+      ],
+      "verification_status": "verified",
+      "verified_at": "2026-12-23"
+    },
+    {
+      "doc_url": "https://developer.amazon.com/docs/amazonbot/amazonbot",
+      "full_user_agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Amzn-User/0.1)",
+      "name": "Amzn-User",
+      "operator": "Amazon",
+      "purpose": "user-triggered",
+      "robots_only": false,
+      "summary": "响应用户实时查询（如 Alexa 实时问答）抓取网页，不用于生成式 AI 模型训练；因属用户发起，可能不遵循全部 robots.txt 规则",
+      "tier": 2,
+      "user_agent_tokens": [
+        "Amzn-User"
+      ],
+      "verification_status": "verified",
+      "verified_at": "2026-12-23"
+    },
+    {
+      "doc_url": "https://developer.amazon.com/docs/amazonbot/amazonbot",
+      "full_user_agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Amazonbot/0.1)",
+      "name": "Amazonbot",
+      "operator": "Amazon",
+      "purpose": "search-and-training",
+      "robots_only": false,
+      "summary": "Amazon 产品与服务改进爬虫，官方说明抓取内容可能用于训练 Amazon AI 模型；纯搜索抓取已另设 Amzn-SearchBot",
       "tier": 2,
       "user_agent_tokens": [
         "Amazonbot"
       ],
-      "verified_at": "2026-11-29"
+      "verification_status": "verified",
+      "verified_at": "2026-12-23"
     },
     {
+      "doc_url": "https://commoncrawl.org/ccbot",
       "full_user_agent": "CCBot/2.0 (https://commoncrawl.org/faq/)",
       "name": "CCBot",
       "operator": "Common Crawl",
       "purpose": "training",
-      "summary": "构建 Common Crawl 公开数据集，被多家 AI 公司用作训练数据；不影响任何实时 AI 搜索产品",
+      "robots_only": false,
+      "summary": "Common Crawl 开放网页归档数据集爬虫（非营利项目，常被研究机构与 AI 厂商用作训练语料）；遵循 robots.txt 与 Crawl-delay，不影响实时 AI 搜索产品",
       "tier": 3,
       "user_agent_tokens": [
         "CCBot"
       ],
-      "verified_at": "2026-11-29"
+      "verification_status": "verified",
+      "verified_at": "2026-12-23"
     },
     {
+      "doc_url": "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler",
       "full_user_agent": null,
       "name": "anthropic-ai",
       "operator": "Anthropic",
       "purpose": "training",
-      "summary": "Anthropic 的 AI 安全研究与 Claude 模型训练；与负责实时功能的 ClaudeBot 分开",
+      "robots_only": false,
+      "summary": "[UNVERIFIED] 历史遗留 token：2026-12-23 核查 Anthropic 官方爬虫帮助页仅列出 ClaudeBot / Claude-SearchBot / Claude-User，未再列出 anthropic-ai；仅作历史 robots.txt 兼容保留",
       "tier": 3,
       "user_agent_tokens": [
         "anthropic-ai"
       ],
-      "verified_at": "2026-11-29"
+      "verification_status": "UNVERIFIED",
+      "verified_at": "2026-12-23"
     },
     {
+      "doc_url": "https://developers.facebook.com/documentation/sharing/webmasters/web-crawlers",
+      "full_user_agent": null,
+      "name": "FacebookBot",
+      "operator": "Meta",
+      "purpose": "training",
+      "robots_only": false,
+      "summary": "[UNVERIFIED] 历史遗留 token：2026-12-23 核查 Meta 官方 Web Crawlers 文档仅列出 FacebookExternalHit、Meta-ExternalAgent、Meta-ExternalFetcher、Meta-WebIndexer、Meta-ExternalAds，未再列出 FacebookBot；仅作历史兼容保留",
+      "tier": 3,
+      "user_agent_tokens": [
+        "FacebookBot"
+      ],
+      "verification_status": "UNVERIFIED",
+      "verified_at": "2026-12-23"
+    },
+    {
+      "doc_url": null,
       "full_user_agent": null,
       "name": "Bytespider",
       "operator": "ByteDance",
       "purpose": "training",
-      "summary": "字节跳动 AI 产品（含抖音/豆包方向）抓取",
+      "robots_only": false,
+      "summary": "[UNVERIFIED] 字节跳动系爬虫常见标识；2026-12-23 未检索到公开可核验的官方全球爬虫说明文档，当前用途与 robots.txt 遵循情况无法从官方文档证实",
       "tier": 3,
       "user_agent_tokens": [
         "Bytespider"
       ],
-      "verified_at": "2026-11-29"
+      "verification_status": "UNVERIFIED",
+      "verified_at": "2026-12-23"
     },
     {
+      "doc_url": "https://docs.cohere.com/docs/cohere-web-crawlers",
       "full_user_agent": null,
       "name": "cohere-ai",
       "operator": "Cohere",
       "purpose": "training",
-      "summary": "Cohere 模型训练抓取",
+      "robots_only": false,
+      "summary": "[UNVERIFIED] 2026-12-23 核查 Cohere 官方 Web Crawlers 文档声明当前未使用爬虫抓取网页训练生成式 AI 模型（活跃表为 N/A），仅以 Coherebot 作为未来可能的 robots.txt 屏蔽示例；cohere-ai 属历史遗留 token",
       "tier": 3,
       "user_agent_tokens": [
-        "cohere-ai"
+        "cohere-ai",
+        "Coherebot"
       ],
-      "verified_at": "2026-11-29"
+      "verification_status": "UNVERIFIED",
+      "verified_at": "2026-12-23"
     }
   ],
-  "note": "全技能包唯一的爬虫事实源，所有模块只许引用本文件，不许各写一份。用途描述为功能性描述；上游原文中的用户量等市场数字无出处，未收入。verified_at 之后如厂商改 UA 或用途，须查厂商官方文档后更新本文件并改 verified_at。",
-  "source": "geo-seo-claude (Zubair Trabzada, MIT) skills/geo-crawlers/SKILL.md",
-  "source_commit": "989cae01e8ebbc42a9ec798eb9e7cb423f5ec89c",
-  "verified_at": "2026-11-29"
+  "note": "全技能包唯一的爬虫事实源，所有模块只许引用本文件，不许各写一份。每条均注明 doc_url、verification_status 与 verified_at；核查官方文档无法证实或已不在现行官方文档列出的历史 token 标为 UNVERIFIED，不编造完整 UA 或用途。robots_only=true 的条目仅作 robots.txt 控制词，探针不发 HTTP 页面请求。",
+  "source": "Official vendor crawler documentation verified 2026-12-23 (initially structured from geo-seo-claude @ 989cae01e8ebbc42a9ec798eb9e7cb423f5ec89c)",
+  "verified_at": "2026-12-23"
 }

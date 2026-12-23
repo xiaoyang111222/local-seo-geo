@@ -5,12 +5,15 @@
 
 ## A. 月度快照 delta
 
-1. 对试点/监控页清单逐页跑：
-   `python3 scripts/snapshot.py run <url> --expect "<关键串>"`
-   口径必须与基线完全一致（同一 URL 清单、同一关键串、同一爬虫表版本）。
-2. 出 delta：`python3 scripts/snapshot.py diff <旧快照> <新快照>`。
-   只看确定性变化：探针 pass→fail / fail→pass、citability 的
-   `average_all` / `average_top5` 变化、最优长度段数增减。
+1. 对试点/监控页清单逐页跑（以仓库根目录为当前目录，显式指定 `--out seo/snapshots/`；
+   快照按 `{日期}-{host}-{path-slug}-{hash6}.json` 命名，同站多页不冲突且默认拒绝覆盖）：
+   ```bash
+   python3 scripts/snapshot.py run <url> --expect "<关键串>" --out seo/snapshots/
+   ```
+   口径必须与基线完全一致（同一 URL 清单、同一关键串、同一爬虫表版本；如需指定爬虫表可加 `--crawlers data/ai-crawlers.json`，仅跑搜索类可加 `--purpose search`）。
+2. 出 delta：`python3 scripts/snapshot.py diff <旧快照> <新快照>`（脚本会校验两份快照 URL 一致）。
+   只看确定性变化：探针 pass→fail / fail→pass 与失败原因变化、citability 的
+   `average_all` / `average_top5` / 最优长度段数增减、`llms.txt` 校验状态变化。
 3. 解读规矩：
    - 探针出现 fail 先按 FATAL 回 ② 组，不等下月。
    - citability 小幅波动（±3 分内）记为噪声，不写结论。
@@ -34,7 +37,7 @@
 4. **噪声基线**：试点头两轮（未做任何改动时）的自然波动幅度记为噪声阈值；
    后续变化不超过阈值不许报「有效果」。
 
-**出题口径实证（2026-12-06，rankedaitool 两轮对照）**：题库不许凭感觉
+**出题口径实证（试点两轮对照经验）**：题库不许凭感觉
 自编——自编题会系统性偏离真实需求（问法本身成为变量）。定稿题库前先用
 Google Ads 精确搜索量取真实词出题（品类词优先，量级见 ⑥ 组）；怀疑题库
 有偏时，用另一套口径（真实词 vs 自编）同引擎重跑一轮，两轮结论一致
@@ -64,11 +67,13 @@ Google Ads 精确搜索量取真实词出题（品类词优先，量级见 ⑥ �
 
 - 对象：1 个英文站、10 个处理页；先按 ①②③ 跑通闭环。
 - **确定性验收门（第 4 周判定，全过才算技能包可用）**：
-  1. 10 页探针矩阵全 pass（搜索类爬虫）；
-  2. 每页 ≥ 3 个块 citability ≥ 65，且块内数字都能在 kb 打开；
-  3. llms.txt 校验通过；
-  4. 每页正文入链 ≥ 3，无孤儿页；
-  5. 两份快照（基线 + 第 4 周）已存档且 delta 可读。
+  1. 10 页探针矩阵全 pass（搜索类爬虫，可用 `--purpose search` 过滤核验）；
+  2. 每页正文关键数字都能在 `seo/kb/` 打开，与 H1 / FAQ / JSON-LD 一致；
+  3. 每页正文入链 ≥ 3，无孤儿页；
+  4. 两份快照（基线 + 第 4 周）已存档且 delta 可读；
+  5. **分引擎可选门**（对照 `references/google-ai-optimization-guide.md`）：
+     - 若站点面向非 Google 工具链维护 `llms.txt`，则 `llms.txt` 校验通过（Google Search 不使用 `llms.txt`）；
+     - 英文页 `citability`（如参考每页 ≥ 3 个块 ≥ 65）仅作 `[UNVERIFIED]` 站内写作辅助观察，不作为 Google 官方硬门槛。
 - 效果观察（面板引用率等）延长到第 8 周再判，用 B 的噪声阈值；
   无超噪声改善 → 只保留 SEO 基础修复，不扩大投入、不买 tracker。
 

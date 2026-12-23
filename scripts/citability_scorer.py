@@ -1,38 +1,69 @@
 #!/usr/bin/env python3
-# 来源：复制自 geo-seo-claude (Zubair Trabzada, MIT) @ 989cae01e8ebbc42a9ec798eb9e7cb423f5ec89c 的 scripts/citability_scorer.py，并打了本地补丁（见下）。
-# 归属与许可证见本技能包 NOTICE.md。
-# 本地补丁（2026-11-29，已核实的不一致）：上游脚本的 average_citability_score
-# 实际是「全部块」的平均分，但上游文档（geo-citability 技能说明）称其为「前 5 块平均」。
-# 补丁：页级输出同时给出 average_all（全部块平均）与 average_top5（前 5 块平均）两个字段，
-# average_citability_score 保留为 average_all 的兼容别名；另新增 analyze_html() 供离线测试。
+# Copyright (c) 2026 Zubair Trabzada (MIT License)
+# 来源：改编自 geo-seo-claude @ 989cae01e8ebbc42a9ec798eb9e7cb423f5ec89c 的 scripts/citability_scorer.py。
+# 归属与完整 MIT 许可证见本技能包 NOTICE.md。
+# 本地补丁：
+# - 2026-11-29：页级输出同时给出 average_all（全部块平均）与 average_top5（前 5 块平均），
+#   average_citability_score 保留为 average_all 的兼容别名；新增 analyze_html() 供离线测试。
+# - 2026-12-23：改用标准库 html.parser（去除 lxml 依赖）；requests 改为联网时按需导入并接入
+#   net_safety 防 SSRF / file://；修复行内标签词粘连、嵌套标签双倍计数、年份正则动态按当前年计算、
+#   保留段落换行符使结构分生效、修复小数点/域名句切分、补齐 argparse CLI 与非零错误退出码。
 # 注意：134-167 词最优区间与各项权重是上游启发式、无公开出处 [UNVERIFIED]，
-# 只用于同一站点页面间的相对比较，不作对外结论。
+# 只用于同一站点页面间的相对比较，不作对外结论或 Google 官方标准。
 # ---
 """
 Citability Scorer — Analyzes content blocks for AI citation readiness.
-Scores passages based on how likely AI models are to cite them.
+Scores passages based on heuristic patterns (134-167 words [UNVERIFIED],
+self-containment, structural readability, statistical density, uniqueness).
 
-Based on research showing optimal AI-cited passages are:
-- 134-167 words long
-- Self-contained (extractable without context)
-- Fact-rich with specific statistics
-- Structured with clear answer patterns
+Usage (from repository root):
+  python3 scripts/citability_scorer.py <url> [--timeout 30]
 """
 
-import sys
+import argparse
+import datetime
 import json
+import os
 import re
+import sys
 from typing import Optional
 
 try:
-    import requests
     from bs4 import BeautifulSoup
 except ImportError:
-    print("ERROR: Required packages not installed. Run: pip install -r requirements.txt")
+    print(
+        "ERROR: Required packages not installed. Run: pip install -r requirements.txt",
+        file=sys.stderr,
+    )
     sys.exit(1)
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import net_safety  # noqa: E402
 
-def score_passage(text: str, heading: Optional[str] = None) -> dict:
+
+def _clean_element_text(element) -> str:
+    """Extract text with whitespace separator so inline tags never glue words."""
+    raw = element.get_text(separator=" ", strip=True)
+    text = re.sub(r"\s+", " ", raw)
+    text = re.sub(r"\s+([.,;:!?])", r"\1", text)
+    return text.strip()
+
+
+def _split_sentences(text: str) -> list:
+    """Split text into non-empty sentences without breaking decimals or domains."""
+    return [
+        s.strip()
+        for s in re.split(r"[.!?]+(?=\s|$)|\n+", text)
+        if s.strip()
+    ]
+
+
+def score_passage(
+    text: str,
+    heading: Optional[str] = None,
+    *,
+    reference_year: Optional[int] = None,
+) -> dict:
     """Score a single passage for AI citability (0-100)."""
     words = text.split()
     word_count = len(words)
@@ -48,7 +79,6 @@ def score_passage(text: str, heading: Optional[str] = None) -> dict:
     # === 1. Answer Block Quality (30%) ===
     abq_score = 0
 
-    # Check for definition patterns ("X is...", "X refers to...", "X means...")
     definition_patterns = [
         r"\b\w+\s+is\s+(?:a|an|the)\s",
         r"\b\w+\s+refers?\s+to\s",
@@ -61,7 +91,6 @@ def score_passage(text: str, heading: Optional[str] = None) -> dict:
             abq_score += 15
             break
 
-    # Check if answer appears early (first 60 words)
     first_60_words = " ".join(words[:60])
     if any(
         re.search(p, first_60_words, re.IGNORECASE)
@@ -74,12 +103,10 @@ def score_passage(text: str, heading: Optional[str] = None) -> dict:
     ):
         abq_score += 15
 
-    # Question-based heading bonus
     if heading and heading.endswith("?"):
         abq_score += 10
 
-    # Clear, direct sentence structure
-    sentences = re.split(r"[.!?]+", text)
+    sentences = _split_sentences(text)
     short_clear_sentences = sum(
         1 for s in sentences if 5 <= len(s.split()) <= 25
     )
@@ -87,7 +114,6 @@ def score_passage(text: str, heading: Optional[str] = None) -> dict:
         clarity_ratio = short_clear_sentences / len(sentences)
         abq_score += int(clarity_ratio * 10)
 
-    # Has specific, quotable claim
     if re.search(
         r"(?:according to|research shows|studies? (?:show|indicate|suggest|found)|data (?:shows|indicates|suggests))",
         text,
@@ -100,7 +126,6 @@ def score_passage(text: str, heading: Optional[str] = None) -> dict:
     # === 2. Self-Containment (25%) ===
     sc_score = 0
 
-    # Optimal word count (134-167 words)
     if 134 <= word_count <= 167:
         sc_score += 10
     elif 100 <= word_count <= 200:
@@ -112,7 +137,6 @@ def score_passage(text: str, heading: Optional[str] = None) -> dict:
     else:
         sc_score += 2
 
-    # Low pronoun density (fewer pronouns = more self-contained)
     pronoun_count = len(
         re.findall(
             r"\b(?:it|they|them|their|this|that|these|those|he|she|his|her)\b",
@@ -129,7 +153,6 @@ def score_passage(text: str, heading: Optional[str] = None) -> dict:
         elif pronoun_ratio < 0.06:
             sc_score += 3
 
-    # Contains named entities (proper nouns, brands, specific terms)
     proper_nouns = len(re.findall(r"\b[A-Z][a-z]+(?:\s+[A-Z][a-z]+)*\b", text))
     if proper_nouns >= 3:
         sc_score += 7
@@ -141,7 +164,6 @@ def score_passage(text: str, heading: Optional[str] = None) -> dict:
     # === 3. Structural Readability (20%) ===
     sr_score = 0
 
-    # Sentence count and length distribution
     if sentences:
         avg_sentence_length = word_count / len(sentences)
         if 10 <= avg_sentence_length <= 20:
@@ -151,15 +173,16 @@ def score_passage(text: str, heading: Optional[str] = None) -> dict:
         else:
             sr_score += 2
 
-    # Contains list-like structures
-    if re.search(r"(?:first|second|third|finally|additionally|moreover|furthermore)", text, re.IGNORECASE):
+    if re.search(
+        r"(?:first|second|third|finally|additionally|moreover|furthermore)",
+        text,
+        re.IGNORECASE,
+    ):
         sr_score += 4
 
-    # Contains numbered items or bullet-like content
     if re.search(r"(?:\d+[\.\)]\s|\b(?:step|tip|point)\s+\d+)", text, re.IGNORECASE):
         sr_score += 4
 
-    # Paragraph breaks (indicates structure)
     if "\n" in text:
         sr_score += 4
 
@@ -168,24 +191,30 @@ def score_passage(text: str, heading: Optional[str] = None) -> dict:
     # === 4. Statistical Density (15%) ===
     sd_score = 0
 
-    # Percentages
     pct_count = len(re.findall(r"\d+(?:\.\d+)?%", text))
     sd_score += min(pct_count * 3, 6)
 
-    # Dollar amounts
-    dollar_count = len(re.findall(r"\$[\d,]+(?:\.\d+)?(?:\s*(?:million|billion|M|B|K))?", text))
+    dollar_count = len(
+        re.findall(r"\$[\d,]+(?:\.\d+)?(?:\s*(?:million|billion|M|B|K))?", text)
+    )
     sd_score += min(dollar_count * 3, 5)
 
-    # Other numbers with context
-    number_count = len(re.findall(r"\b\d+(?:,\d{3})*(?:\.\d+)?\s+(?:users|customers|pages|sites|companies|businesses|people|percent|times|x\b)", text, re.IGNORECASE))
+    number_count = len(
+        re.findall(
+            r"\b\d+(?:,\d{3})*(?:\.\d+)?\s+(?:users|customers|pages|sites|companies|businesses|people|percent|times|x\b)",
+            text,
+            re.IGNORECASE,
+        )
+    )
     sd_score += min(number_count * 2, 4)
 
-    # Year references (indicates timeliness)
-    year_count = len(re.findall(r"\b20(?:2[3-6]|1\d)\b", text))
+    # Dynamic recency window: [current_year - 3, current_year + 1]
+    base_year = reference_year if reference_year is not None else datetime.date.today().year
+    recent_years = {str(y) for y in range(base_year - 3, base_year + 2)}
+    year_count = sum(1 for y in re.findall(r"\b20\d{2}\b", text) if y in recent_years)
     if year_count > 0:
         sd_score += 2
 
-    # Named sources
     source_patterns = [
         r"(?:according to|per|from|by)\s+[A-Z]",
         r"(?:Gartner|Forrester|McKinsey|Harvard|Stanford|MIT|Google|Microsoft|OpenAI|Anthropic)",
@@ -200,7 +229,6 @@ def score_passage(text: str, heading: Optional[str] = None) -> dict:
     # === 5. Uniqueness Signals (10%) ===
     us_score = 0
 
-    # Original data indicators
     if re.search(
         r"(?:our (?:research|study|data|analysis|survey|findings)|we (?:found|discovered|analyzed|surveyed|measured))",
         text,
@@ -208,7 +236,6 @@ def score_passage(text: str, heading: Optional[str] = None) -> dict:
     ):
         us_score += 5
 
-    # Case study or example indicators
     if re.search(
         r"(?:case study|for example|for instance|in practice|real-world|hands-on)",
         text,
@@ -216,16 +243,13 @@ def score_passage(text: str, heading: Optional[str] = None) -> dict:
     ):
         us_score += 3
 
-    # Specific tool/product mentions (shows practical experience)
     if re.search(r"(?:using|with|via|through)\s+[A-Z][a-z]+", text):
         us_score += 2
 
     scores["uniqueness_signals"] = min(us_score, 10)
 
-    # === Calculate total ===
     total = sum(scores.values())
 
-    # Determine grade
     if total >= 80:
         grade = "A"
         label = "Highly Citable"
@@ -253,81 +277,80 @@ def score_passage(text: str, heading: Optional[str] = None) -> dict:
     }
 
 
-def analyze_page_citability(url: str) -> dict:
-    """Analyze all content blocks on a page for citability."""
+def analyze_page_citability(url: str, timeout: int = 30) -> dict:
+    """Analyze all content blocks on a remote page for citability."""
     try:
-        response = requests.get(
+        response, _ = net_safety.safe_requests_get(
             url,
             headers={
                 "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"
             },
-            timeout=30,
+            timeout=timeout,
         )
         response.raise_for_status()
+    except ImportError:
+        return {
+            "error": "Required package 'requests' not installed. Run: pip install -r requirements.txt"
+        }
     except Exception as e:
         return {"error": f"Failed to fetch page: {str(e)}"}
 
-    soup = BeautifulSoup(response.text, "lxml")
+    soup = BeautifulSoup(response.text, "html.parser")
     return _score_soup(soup, url)
 
 
-def analyze_html(html: str, url: str = "local://sample") -> dict:
+def analyze_html(html: str, url: str = "local://sample", *, reference_year: Optional[int] = None) -> dict:
     """Offline variant: score a local HTML string without any network access."""
-    soup = BeautifulSoup(html, "lxml")
-    return _score_soup(soup, url)
+    soup = BeautifulSoup(html, "html.parser")
+    return _score_soup(soup, url, reference_year=reference_year)
 
 
-def _score_soup(soup, url: str) -> dict:
+def _score_soup(soup, url: str, *, reference_year: Optional[int] = None) -> dict:
     """Score all content blocks of an already-parsed page."""
-    # Remove non-content elements
     for element in soup.find_all(
         ["script", "style", "nav", "footer", "header", "aside", "form"]
     ):
         element.decompose()
 
-    # Extract content blocks
     blocks = []
     current_heading = "Introduction"
     current_paragraphs = []
 
     for element in soup.find_all(["h1", "h2", "h3", "h4", "p", "ul", "ol", "table"]):
         if element.name.startswith("h"):
-            # Save previous section
             if current_paragraphs:
-                combined = " ".join(current_paragraphs)
+                combined = "\n".join(current_paragraphs)
                 if len(combined.split()) >= 20:
                     blocks.append(
                         {"heading": current_heading, "content": combined}
                     )
-            current_heading = element.get_text(strip=True)
+            current_heading = _clean_element_text(element)
             current_paragraphs = []
         else:
-            text = element.get_text(strip=True)
+            # Avoid double-counting <p>/<ul>/<ol>/<table> nested inside an already collected container
+            if element.find_parent(["ul", "ol", "table", "p"]) is not None:
+                continue
+            text = _clean_element_text(element)
             if text and len(text.split()) >= 5:
                 current_paragraphs.append(text)
 
-    # Last block
     if current_paragraphs:
-        combined = " ".join(current_paragraphs)
+        combined = "\n".join(current_paragraphs)
         if len(combined.split()) >= 20:
             blocks.append({"heading": current_heading, "content": combined})
 
-    # Score each block
     scored_blocks = []
     for block in blocks:
-        score = score_passage(block["content"], block["heading"])
+        score = score_passage(
+            block["content"], block["heading"], reference_year=reference_year
+        )
         scored_blocks.append(score)
 
-    # Calculate page-level metrics
     if scored_blocks:
         avg_score = sum(b["total_score"] for b in scored_blocks) / len(scored_blocks)
         top_blocks = sorted(scored_blocks, key=lambda x: x["total_score"], reverse=True)[:5]
-        # Local patch: upstream averaged ALL blocks while its docs said top-5.
-        # Emit both so callers never have to guess which one a number is.
         avg_top5 = sum(b["total_score"] for b in top_blocks) / len(top_blocks)
         bottom_blocks = sorted(scored_blocks, key=lambda x: x["total_score"])[:5]
-
-        # Optimal passage count (134-167 words)
         optimal_count = sum(
             1 for b in scored_blocks if 134 <= b["word_count"] <= 167
         )
@@ -338,7 +361,6 @@ def _score_soup(soup, url: str) -> dict:
         bottom_blocks = []
         optimal_count = 0
 
-    # Grade distribution
     grade_dist = {"A": 0, "B": 0, "C": 0, "D": 0, "F": 0}
     for block in scored_blocks:
         grade_dist[block["grade"]] += 1
@@ -357,12 +379,18 @@ def _score_soup(soup, url: str) -> dict:
     }
 
 
-if __name__ == "__main__":
-    if len(sys.argv) < 2:
-        print("Usage: python citability_scorer.py <url>")
-        print("Returns JSON with citability analysis for all content blocks.")
-        sys.exit(1)
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(
+        description="Analyze content blocks on a web page for AI citability."
+    )
+    ap.add_argument("url", help="Target http/https URL")
+    ap.add_argument("--timeout", type=int, default=30, help="Request timeout (s)")
+    args = ap.parse_args(argv)
 
-    url = sys.argv[1]
-    result = analyze_page_citability(url)
+    result = analyze_page_citability(args.url, timeout=args.timeout)
     print(json.dumps(result, indent=2, default=str))
+    return 1 if "error" in result else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
