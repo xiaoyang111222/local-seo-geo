@@ -41,10 +41,6 @@ python3 scripts/ai_probe.py https://example.com/pricing \
 - `tests/smoke_test.py` — 零网络确定性自测套件
 - `NOTICE.md` / `LICENSE` — 上游 MIT 版权声明原文、逐项来源与本包 MIT 许可
 
-## 推广链接披露
-
-本包全部核心流程默认**零付费**，不依赖任何付费工具或链接。可选模板文件 `data/tool-links.example.json` 中的部分工具入口（Semrush、SE Ranking）默认指向维护者站点 `rankedaitool.com` 的工具评测页，评测页内可能包含站内 `/out/` 推广/联盟跳转链接。使用者可按需将其复制为 `data/tool-links.json` 替换为自己的链接，或直接删除/忽略该文件，流程不受影响。
-
 ## 试点
 
 维护者自有英文站试点案例：`rankedaitool.com` 与 `answerindex.org` 用于验证本包的 SEO/GEO 审计、修复与月度复盘流程。

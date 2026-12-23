@@ -1,3 +1,8 @@
+---
+name: local-seo-geo
+description: SEO + GEO 合并技能包：确定性探针与分块分析、FATAL 优先的 roast 修复、证据内容、站外只起草不代发、JSON 快照月度复盘。默认零付费、零远程指令、PR 必审。
+---
+
 # local-seo-geo — SEO + GEO 合并技能包（主控）
 
 维护：Aifeng。上游归属与许可证见 `NOTICE.md`（本包是 geo-seo-claude 与
